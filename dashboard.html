@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0E1A;--bg2:#111827;--bg3:#1a2235;--card:#141c2e;--border:#1e2d45;--cyan:#00C9FF;--violet:#7B61FF;--green:#22d3a5;--amber:#f59e0b;--red:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--txt3:#64748b;--font:'Space Grotesk',sans-serif}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column}
+a{font-family:'Space Grotesk',sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap');
+/* Sidebar */
+#sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+.logo{padding:20px 20px 16px;font-size:18px;font-weight:700;letter-spacing:.5px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:13px;color:var(--txt2);border-left:3px solid transparent;transition:all .2s;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--txt)}
+.nav-item.active{color:var(--cyan);border-left-color:var(--cyan);background:rgba(0,201,255,.06)}
+.nav-icon{width:18px;height:18px;opacity:.7;flex-shrink:0}
+.nav-item.active .nav-icon{opacity:1}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--txt3)}
+/* Main */
+#main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+#header{position:sticky;top:0;background:rgba(10,14,26,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;z-index:90}
+#page-title{font-size:16px;font-weight:600}
+.header-right{display:flex;align-items:center;gap:12px}
+#live-clock{font-size:12px;color:var(--txt3);font-family:'Space Grotesk',monospace}
+.scan-btn{padding:7px 14px;background:linear-gradient(135deg,var(--cyan),var(--violet));border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:opacity .2s}
+.scan-btn:hover{opacity:.85}
+#content{padding:24px;flex:1}
+/* Sections */
+.section{display:none}
+.section.active{display:block}
+/* Grid */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.model-name{font-size:15px;font-weight:600}
+.model-badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500}
+.badge-free{background:rgba(34,211,165,.15);color:var(--green)}
+.badge-paid{background:rgba(123,97,255,.15);color:var(--violet)}
+.badge-local{background:rgba(0,201,255,.12);color:var(--cyan)}
+/* Usage bar */
+.usage-row{margin:8px 0 4px;display:flex;justify-content:space-between;font-size:12px;color:var(--txt2)}
+.bar-track{height:6px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.limit-text{font-size:11px;color:var(--txt3);margin-top:4px}
+/* Stat cards */
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center}
+.stat-val{font-size:24px;font-weight:700;margin-bottom:2px}
+.stat-lbl{font-size:11px;color:var(--txt3)}
+/* Section title */
+.sec-title{font-size:20px;font-weight:700;margin-bottom:6px}
+.sec-sub{font-size:13px;color:var(--txt3);margin-bottom:20px}
+/* Reminders */
+.reminder-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;transition:transform .2s}
+.reminder-card:hover{transform:translateX(3px)}
+.reminder-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.reminder-body{flex:1}
+.reminder-title{font-size:14px;font-weight:500;margin-bottom:2px}
+.reminder-time{font-size:11px;color:var(--txt3)}
+.reminder-tag{font-size:10px;padding:2px 6px;border-radius:10px;margin-left:8px}
+.add-reminder-form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:16px}
+.form-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+input[type=text],select,input[type=datetime-local]{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--txt);font-size:13px;font-family:var(--font);outline:none;flex:1;min-width:120px}
+input[type=text]:focus,select:focus{border-color:var(--cyan)}
+.add-btn{padding:8px 16px;background:var(--cyan);border:none;border-radius:8px;color:#0A0E1A;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--font)}
+/* Guide */
+.guide-step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;cursor:pointer;transition:all .2s}
+.guide-step:hover{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(0,201,255,.2)}
+.guide-step-header{display:flex;align-items:center;gap:12px;margin-bottom:0}
+.step-num{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.step-title{font-size:14px;font-weight:600;flex:1}
+.step-body{font-size:13px;color:var(--txt2);margin-top:12px;line-height:1.7;display:none;padding-left:40px}
+.step-body.open{display:block}
+.tip-box{background:rgba(0,201,255,.06);border:1px solid rgba(0,201,255,.18);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:12px;color:var(--cyan)}
+/* Scanning overlay */
+#scan-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+#scan-overlay.show{display:flex}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-msg{font-size:14px;color:var(--cyan);font-weight:500}
+/* Notification */
+#notif{position:fixed;top:20px;right:24px;background:var(--green);color:#0A0E1A;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:300;display:none;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+/* Model detail tag */
+.model-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.model-tag{font-size:10px;padding:3px 8px;border-radius:12px;background:var(--bg3);color:var(--txt3)}
+/* Responsive */
+@media(max-width:640px){#sidebar{transform:translateX(-220px)}#main{margin-left:0}}
+</style>
+
+<div id="scan-overlay"><div class="spinner"></div><div class="scan-msg" id="scan-msg">Scanning installed models...</div></div>
+<div id="notif"></div>
+
+<div id="sidebar">
+  <div class="logo">⚡ AI Hub</div>
+  <nav id="nav">
+    <div class="nav-item active" data-sec="dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-sec="models">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+      My Models
+    </div>
+    <div class="nav-item" data-sec="usage">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Usage Tracker
+    </div>
+    <div class="nav-item" data-sec="reminders">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Reminders
+    </div>
+    <div class="nav-item" data-sec="guide">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Usage Guide
+    </div>
+  </nav>
+  <div class="sidebar-footer">AI Hub v1.0 &bull; Local Dashboard</div>
+</div>
+
+<div id="main">
+  <div id="header">
+    <div id="page-title">Dashboard</div>
+    <div class="header-right">
+      <div id="live-clock"></div>
+      <button class="scan-btn" onclick="scanModels()">⟳ Scan Models</button>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="sec-title">Overview</div>
+      <div class="sec-sub">Your AI ecosystem at a glance</div>
+      <div class="grid3" id="stat-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-val" style="color:var(--cyan)" id="s-total">6</div><div class="stat-lbl">Models Installed</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--green)" id="s-free">4</div><div class="stat-lbl">Free Tier Active</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--amber)" id="s-warn">2</div><div class="stat-lbl">Near Limit</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--violet)" id="s-remind">3</div><div class="stat-lbl">Active Reminders</div></div>
+      </div>
+      <div class="sec-title" style="font-size:16px;margin-bottom:12px">Model Status</div>
+      <div class="grid2" id="dash-cards"></div>
+    </div>
+
+    <!-- MY MODELS -->
+    <div class="section" id="sec-models">
+      <div class="sec-title">My Models</div>
+      <div class="sec-sub">All AI models detected on your system</div>
+      <div class="grid2" id="models-cards"></div>
+    </div>
+
+    <!-- USAGE TRACKER -->
+    <div class="section" id="sec-usage">
+      <div class="sec-title">Usage Tracker</div>
+      <div class="sec-sub">Monitor your free tier limits and daily usage across all models</div>
+      <div id="usage-list"></div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div class="section" id="sec-reminders">
+      <div class="sec-title">Reminders</div>
+      <div class="sec-sub">Get notified before your limits reset or when your quota runs low</div>
+      <div id="reminder-list"></div>
+      <div class="add-reminder-form">
+        <div style="font-size:14px;font-weight:600;margin-bottom:12px">+ Add Reminder</div>
+        <div class="form-row">
+          <input type="text" id="r-title" placeholder="Reminder title...">
+          <select id="r-model">
+            <option value="">Select model</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input type="datetime-local" id="r-time">
+          <select id="r-type">
+            <option value="limit">Limit Warning</option>
+            <option value="reset">Quota Reset</option>
+            <option value="tip">Usage Tip</option>
+          </select>
+        </div>
+        <button class="add-btn" onclick="addReminder()">Add Reminder</button>
+      </div>
+    </div>
+
+    <!-- GUIDE -->
+    <div class="section" id="sec-guide">
+      <div class="sec-title">Usage Guide</div>
+      <div class="sec-sub">Master each AI model with expert tips and efficient usage strategies</div>
+      <div id="guide-steps"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// DATA
+const models = [
+  {id:'claude',name:'Claude',provider:'Anthropic',type:'free',color:'#00C9FF',
+   limit:100,used:72,unit:'msgs/day',features:['Long context','Code','Analysis'],
+   reset:'Daily at midnight',desc:'Powerful assistant for writing, coding & reasoning'},
+  {id:'chatgpt',name:'ChatGPT',provider:'OpenAI',type:'free',color:'#22d3a5',
+   limit:40,used:38,unit:'msgs/3hrs',features:['GPT-4o','Image gen','Plugins'],
+   reset:'Every 3 hours',desc:'Versatile AI with browsing and image capabilities'},
+  {id:'gemini',name:'Gemini',provider:'Google',type:'free',color:'#7B61FF',
+   limit:60,used:21,unit:'queries/day',features:['Multimodal','Search','Docs'],
+   reset:'Daily at midnight',desc:'Google\'s multimodal AI with deep Search integration'},
+  {id:'copilot',name:'GitHub Copilot',provider:'Microsoft',type:'free',color:'#f59e0b',
+   limit:2000,used:1650,unit:'completions/mo',features:['Code complete','Chat','CLI'],
+   reset:'Monthly',desc:'AI pair programmer with deep IDE integration'},
+  {id:'ollama',name:'Ollama (Local)',provider:'Meta / Mistral',type:'local',color:'#ef4444',
+   limit:0,used:0,unit:'unlimited',features:['Offline','Private','Custom models'],
+   reset:'N/A',desc:'Run open-source LLMs fully offline on your machine'},
+  {id:'perplexity',name:'Perplexity',provider:'Perplexity AI',type:'free',color:'#c084fc',
+   limit:10,used:6,unit:'Pro searches/day',features:['Web search','Citations','Focus'],
+   reset:'Daily',desc:'AI search engine with real-time web citations'},
+];
+
+const defaultReminders = [
+  {title:'ChatGPT limit almost full',model:'ChatGPT',time:'Today, 6:00 PM',type:'limit',color:'#ef4444'},
+  {title:'GitHub Copilot monthly reset',model:'GitHub Copilot',time:'May 1, 12:00 AM',type:'reset',color:'#22d3a5'},
+  {title:'Use Ollama for private data',model:'Ollama (Local)',time:'Recurring daily',type:'tip',color:'#7B61FF'},
+];
+
+let reminders = [...defaultReminders];
+
+const guideData = [
+  {num:1,title:'Choose the right model for the task',
+   body:'Not all models excel at the same things. Use <strong>Claude</strong> for long documents and nuanced reasoning. Use <strong>ChatGPT</strong> for image generation and browsing. Use <strong>Gemini</strong> for Google Workspace tasks. Use <strong>Copilot</strong> only for coding.',
+   tip:'Match the model to the task — this alone can 3× your output quality.'},
+  {num:2,title:'Write clear, structured prompts',
+   body:'Vague prompts give vague results. Always include: (1) Role — "Act as a senior Python developer", (2) Task — exactly what you want, (3) Format — "Respond as a bullet list", (4) Constraints — "Keep it under 200 words".',
+   tip:'Add "Think step by step" at the end of complex prompts for better reasoning.'},
+  {num:3,title:'Manage free tier limits wisely',
+   body:'Free limits reset on different schedules. Batch your ChatGPT queries (limit resets every 3 hours). Save Claude for tasks requiring deep analysis. Use Ollama for unlimited private, sensitive, or experimental queries.',
+   tip:'Do light tasks in Perplexity and Gemini — save ChatGPT and Claude quota for heavy lifting.'},
+  {num:4,title:'Use Ollama for sensitive & unlimited work',
+   body:'Ollama runs models locally — 100% private, no rate limits, no cost. Install models like Llama 3, Mistral, or Phi via <code style="background:var(--bg3);padding:2px 6px;border-radius:4px">ollama run llama3</code>. Great for private documents, code review, and bulk tasks.',
+   tip:'Run "ollama pull codellama" for a specialized coding model that rivals GPT-4 Code Interpreter.'},
+  {num:5,title:'Iterate, don\'t restart',
+   body:'Instead of writing a new prompt from scratch when results are off, refine: "Make it shorter", "Add an example", "Use a more formal tone". Build on the context already established — this is far more efficient than starting over.',
+   tip:'Use "Continue exactly where you left off" when a response gets cut due to length limits.'},
+  {num:6,title:'Set reminders before limits hit',
+   body:'Nothing kills flow like hitting a rate limit mid-task. Use the Reminders section to get notified before quotas run out. Plan heavy AI sessions early in the day when limits are freshly reset.',
+   tip:'Set a reminder 80% into your limit, not at 100% — gives you time to switch to a fallback model.'},
+];
+
+// Clock
+function updateClock(){
+  const n=new Date();
+  document.getElementById('live-clock').textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000);updateClock();
+
+// Nav
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    const sec=el.dataset.sec;
+    document.getElementById('sec-'+sec).classList.add('active');
+    document.getElementById('page-title').textContent=el.textContent.trim();
+  });
+});
+
+// Render utils
+function pct(m){return m.limit===0?0:Math.round(m.used/m.limit*100)}
+function barColor(p){return p>=85?'var(--red)':p>=60?'var(--amber)':'var(--green)'}
+function badgeClass(t){return t==='local'?'badge-local':t==='paid'?'badge-paid':'badge-free'}
+function badgeLabel(t){return t==='local'?'Local':'Free Tier'}
+
+function modelCard(m,mini=false){
+  const p=pct(m);
+  const limitRow=m.limit===0
+    ?`<div class="limit-text">Unlimited — local model</div>`
+    :`<div class="usage-row"><span>${m.used} / ${m.limit} ${m.unit}</span><span style="color:${barColor(p)};font-weight:600">${p}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:${barColor(p)}" data-pct="${p}"></div></div>
+      <div class="limit-text">Resets: ${m.reset}</div>`;
+  const tags=mini?'':m.features.map(f=>`<span class="model-tag">${f}</span>`).join('');
+  return `<div class="card">
+    <div class="card-header">
+      <div>
+        <div class="model-name" style="color:${m.color}">${m.name}</div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:2px">${m.provider}</div>
+      </div>
+      <span class="model-badge ${badgeClass(m.type)}">${badgeLabel(m.type)}</span>
+    </div>
+    ${mini?'':` <div style="font-size:12px;color:var(--txt2);margin-bottom:10px">${m.desc}</div>`}
+    ${limitRow}
+    ${mini?'':` <div class="model-tags">${tags}</div>`}
+  </div>`;
+}
+
+function renderDash(){
+  document.getElementById('dash-cards').innerHTML=models.map(m=>modelCard(m,true)).join('');
+  animateBars();
+}
+
+function renderModels(){
+  document.getElementById('models-cards').innerHTML=models.map(m=>modelCard(m,false)).join('');
+  animateBars();
+}
+
+function renderUsage(){
+  document.getElementById('usage-list').innerHTML=models.map(m=>{
+    const p=pct(m);
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="card-header">
+        <div style="font-size:15px;font-weight:600;color:${m.color}">${m.name}</div>
+        <span style="font-size:12px;color:${barColor(p)};font-weight:600">${m.limit===0?'Unlimited':p+'% used'}</span>
+      </div>
+      ${m.limit===0
+        ?`<div style="font-size:13px;color:var(--txt2)">Local model — no usage limits apply</div>`
+        :`<div class="usage-row"><span style="font-size:13px">${m.used} of ${m.limit} ${m.unit} used</span><span style="font-size:12px;color:var(--txt3)">Resets: ${m.reset}</span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill" style="width:0%;background:${barColor(p)}" data-pct="${p}"></div></div>
+          ${p>=80?`<div style="font-size:11px;color:var(--red);margin-top:6px">⚠ Approaching limit — consider switching models</div>`:''}`
+      }
+    </div>`;
+  }).join('');
+  animateBars();
+}
+
+function renderReminders(){
+  const typeColor={limit:'var(--red)',reset:'var(--green)',tip:'var(--violet)'};
+  const typeLabel={limit:'Limit Warning',reset:'Quota Reset',tip:'Tip'};
+  document.getElementById('reminder-list').innerHTML=reminders.map((r,i)=>`
+    <div class="reminder-card">
+      <div class="reminder-dot" style="background:${typeColor[r.type]||r.color}"></div>
+      <div class="reminder-body">
+        <div class="reminder-title">${r.title}
+          <span class="reminder-tag" style="background:${typeColor[r.type]}22;color:${typeColor[r.type]}">${typeLabel[r.type]}</span>
+        </div>
+        <div style="font-size:12px;color:var(--txt3);margin-top:2px">${r.model} &bull; ${r.time}</div>
+      </div>
+      <div onclick="deleteReminder(${i})" style="cursor:pointer;color:var(--txt3);font-size:18px;padding:0 4px;line-height:1">&times;</div>
+    </div>`).join('');
+  // Populate model select
+  const sel=document.getElementById('r-model');
+  sel.innerHTML='<option value="">Select model</option>'+models.map(m=>`<option value="${m.name}">${m.name}</option>`).join('');
+}
+
+function renderGuide(){
+  document.getElementById('guide-steps').innerHTML=guideData.map(g=>`
+    <div class="guide-step" onclick="toggleStep(this)">
+      <div class="guide-step-header">
+        <div class="step-num">${g.num}</div>
+        <div class="step-title">${g.title}</div>
+        <div style="color:var(--txt3);font-size:18px;transition:transform .2s" class="chevron">▸</div>
+      </div>
+      <div class="step-body">
+        <p>${g.body}</p>
+        <div class="tip-box">💡 Pro tip: ${g.tip}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleStep(el){
+  const body=el.querySelector('.step-body');
+  const chev=el.querySelector('.chevron');
+  body.classList.toggle('open');
+  chev.style.transform=body.classList.contains('open')?'rotate(90deg)':'';
+}
+
+function animateBars(){
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-fill').forEach(b=>{
+      b.style.width=b.dataset.pct+'%';
+    });
+  },100);
+}
+
+function addReminder(){
+  const t=document.getElementById('r-title').value.trim();
+  const m=document.getElementById('r-model').value;
+  const dt=document.getElementById('r-time').value;
+  const tp=document.getElementById('r-type').value;
+  if(!t){showNotif('Enter a reminder title');return}
+  const d=dt?new Date(dt).toLocaleDateString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'No date set';
+  reminders.unshift({title:t,model:m||'All Models',time:d,type:tp});
+  document.getElementById('r-title').value='';
+  document.getElementById('r-time').value='';
+  document.getElementById('s-remind').textContent=reminders.length;
+  renderReminders();
+  showNotif('Reminder added!');
+}
+
+function deleteReminder(i){
+  reminders.splice(i,1);
+  document.getElementById('s-remind').textContent=reminders.length;
+  renderReminders();
+}
+
+function showNotif(msg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.display='block';
+  setTimeout(()=>{n.style.display='none'},2500);
+}
+
+const scanMsgs=['Detecting installed models...','Checking API endpoints...','Reading usage quotas...','Syncing limit data...','Finalizing...'];
+function scanModels(){
+  const ov=document.getElementById('scan-overlay');
+  ov.classList.add('show');
+  let i=0;
+  const iv=setInterval(()=>{
+    document.getElementById('scan-msg').textContent=scanMsgs[i]||scanMsgs[scanMsgs.length-1];
+    i++;
+  },400);
+  setTimeout(()=>{
+    clearInterval(iv);
+    ov.classList.remove('show');
+    showNotif('✓ 6 models detected & synced');
+    renderDash();renderModels();renderUsage();
+  },2200);
+}
+
+// Initial render
+renderDash();renderModels();renderUsage();renderReminders();renderGuide();
+</script>
